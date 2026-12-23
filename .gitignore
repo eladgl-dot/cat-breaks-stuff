@@ -1,0 +1,13 @@
+node_modules/
+*.log
+*.mp4
+.DS_Store
+Thumbs.db
+docs/Project helper.html
+docs/.helper-version.js
+docs/.helper-state.json
+# working notes stay on the owner's computer
+docs/plans/
+docs/NEXT.md
+docs/PROGRESS.md
+docs/mockups/

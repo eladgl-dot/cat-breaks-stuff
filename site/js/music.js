@@ -1,0 +1,19 @@
+// A happy tune made in code: 128 beats a minute x 24 bars = exactly 45 seconds, then it repeats without a gap.
+export const BPM = 128, BARS = 24, SECONDS = BARS * 4 * 60 / BPM, _ = 0;
+const A = [[72, _, 76, 79, _, 76, 79, _], [81, _, 79, 76, _, 72, 76, _], [77, _, 81, 84, _, 81, 79, 77], [79, _, 74, _, 71, 74, 79, _], [72, _, 76, 79, _, 76, 79, _], [81, _, 84, 81, 79, _, 76, _], [77, 79, 81, _, 79, 77, 74, _], [72, _, 76, _, 72, _, _, _]];
+const B = [[81, _, 81, 84, _, 81, 77, _], [79, _, 79, 84, _, 79, 76, _], [74, 76, 77, _, 79, _, 83, _], [84, _, 83, 81, _, 76, _, _], [81, _, 81, 84, _, 86, 84, 81], [79, _, 76, _, 72, _, 76, _], [78, _, 81, _, 84, _, 81, 78], [79, _, 83, _, 86, _, 79, _]];
+const CH = { C: [48, 64, 67, 72], Am: [45, 64, 69, 72], F: [41, 65, 69, 72], G: [43, 62, 67, 71], D: [50, 66, 69, 72] }, CA = ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'C'], CB = ['F', 'C', 'G', 'Am', 'F', 'C', 'D', 'G'];
+/** Returns {out, left()}: call left() again and again, each call adds one note, until it returns 0. */
+export function makeSong(rate, rnd = Math.random) {
+  const n = Math.round(SECONDS * rate), out = new Float32Array(n), jobs = [], hz = m => 440 * 2 ** ((m - 69) / 12), e8 = 30 / BPM, when = (bar, k) => (bar * 8 + k + (k % 2 ? .14 : 0)) * e8;
+  const add = (t, len, f) => { const i0 = Math.round(t * rate); for (let i = 0, c = Math.floor(len * rate); i < c; i++) out[(i0 + i) % n] += f(i); }; // notes that pass the end continue at the start
+  const mallet = (t, m, amp) => jobs.push(() => { const w = 2 * Math.PI * hz(m) / rate; add(t, .55, i => { const s = i / rate; return amp * Math.min(1, s * 400) * (Math.sin(w * i) * Math.exp(-s * 8) + .32 * Math.sin(w * 4 * i) * Math.exp(-s * 26) + .1 * Math.sin(w * 10 * i) * Math.exp(-s * 60)); }); });
+  const pluck = (t, m, amp, len = .5, soft = .5) => jobs.push(() => { const p = Math.max(2, Math.round(rate / hz(m))), d = Float32Array.from({ length: p }, () => rnd() * 2 - 1); let l = 0; for (let k = 0; k < 3; k++) for (let i = 0; i < p; i++) { l += soft * (d[i] - l); d[i] = l; } add(t, len, i => { const a = d[i % p]; d[i % p] = (a + d[(i + 1) % p]) * .497; return a * amp * Math.min(1, (len * rate - i) / 400); }); });
+  const bass = (t, m, amp) => jobs.push(() => { const w = 2 * Math.PI * hz(m) / rate; add(t, .42, i => { const s = i / rate; return amp * Math.min(1, s * 250) * Math.exp(-s * 6) * (Math.sin(w * i) + .4 * Math.sin(2 * w * i) + .12 * Math.sin(3 * w * i)); }); });
+  const kick = t => jobs.push(() => { let p = 0; add(t, .16, i => { const s = i / rate; p += 2 * Math.PI * (48 + 80 * Math.exp(-s * 45)) / rate; return .5 * Math.sin(p) * Math.exp(-s * 20); }); }), tick = (t, amp, len = .05) => jobs.push(() => { let l = 0; add(t, len, i => { const x = rnd() * 2 - 1; l += .4 * (x - l); return (x - l) * amp * Math.exp(-i / rate * 5 / len); }); });
+  for (let bar = 0; bar < BARS; bar++) { const s = bar >> 3, k = bar & 7, tune = (s === 1 ? B : A)[k], ch = CH[(s === 1 ? CB : CA)[k]];
+    tune.forEach((m, i) => { if (m) { mallet(when(bar, i), m, .3); if (s === 2) mallet(when(bar, i), m + 12, .1); if (s === 1) mallet(when(bar, i), m - 12, .1); } });
+    bass(when(bar, 0), ch[0], .36); bass(when(bar, 4), ch[0] + (k === 6 && s !== 1 ? 2 : 7), .3); if (k % 2) bass(when(bar, 7), ch[0] + 7, .18);
+    for (const i of [2, 3, 6, 7]) ch.slice(1).forEach((m, q) => pluck(when(bar, i) + q * .011, m, i % 2 ? .13 : .2, .28)); kick(when(bar, 0)); kick(when(bar, 4)); for (let i = 0; i < 8; i++) tick(when(bar, i), i % 4 === 2 ? .13 : .045); if (k === 7) for (let i = 4; i < 8; i++) pluck(when(bar, i), ch[0] + 24 + (i - 4) * 4, .13, .4); }
+  let ready = false; return { out, left() { const j = jobs.pop(); if (j) j(); else if (!ready) { ready = true; let m = 0; for (const v of out) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) out[i] *= .85 / m; } return jobs.length + (ready ? 0 : 1); } };
+}

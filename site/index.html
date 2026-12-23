@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#bccfb3"><title>Cat Breaks Stuff</title>
+<meta name="description" content="A 3D game about being a cat in a room full of breakable things."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cat Breaks"><script>/* can fire before the game has loaded */addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.askInstall=e})</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/Fredoka.ttf);font-weight:300 700;font-display:swap}
+:root{--ink:#42281b;--paper:#fff6e8;--hot:#c8472c;--edge:#e3c5a2}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#bccfb3;color:var(--ink);font:500 18px/1.35 Fredoka,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;top:max(8px,env(safe-area-inset-top));inset-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none}
+#score{font-size:16px;display:flex;align-items:center;gap:6px;background:rgb(255 246 232/.88);border-radius:12px;padding:0 11px;height:36px}#score b{font-size:21px;font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:6px;pointer-events:auto}
+button{font:600 16px/1 Fredoka,"Segoe UI",sans-serif;color:var(--ink);border:0;border-radius:12px;background:rgb(255 246 232/.88);height:40px;min-width:40px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+button:hover{background:#fff}button:active{transform:scale(.94)}button:focus-visible,input:focus-visible+span{outline:3px solid #1f6f8b;outline-offset:2px}button svg{width:20px;height:20px;flex:none}
+[hidden]{display:none!important}
+#paints{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;margin:auto;width:fit-content;max-width:calc(100% - 16px);display:flex;gap:5px}#paints button{width:40px;min-width:0;flex:0 1 40px;height:auto;aspect-ratio:1;padding:0}#paints [data-c]{background:none;border:0;box-shadow:none;color:var(--paper)}#paints [data-c] svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px #0006)}#paints [aria-pressed=true]{transform:scale(1.22);color:var(--ink)}#paints #stop{background:var(--paper);border-radius:50%}#brush[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--hot);display:block}@media(max-width:430px){#score [data-t]{display:none}}
+#view{position:absolute;bottom:max(56px,env(safe-area-inset-bottom));inset-inline-end:10px}
+#fps{position:absolute;top:54px;left:8px;background:#0009;color:#fff;font:14px/1.3 Consolas,monospace;padding:4px 8px;border-radius:8px;pointer-events:none;direction:ltr}
+#tip{position:absolute;bottom:16px;left:0;right:0;margin:auto;width:fit-content;max-width:calc(100% - 28px);background:var(--ink);color:var(--paper);border-radius:14px;padding:9px 16px;pointer-events:none;transition:opacity .3s;text-align:center;text-wrap:balance}#tip.gone{opacity:0}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;background:#bccfb3}
+.pop{position:absolute;direction:ltr;font-size:32px;font-weight:700;color:#fff;-webkit-text-stroke:7px var(--hot);paint-order:stroke fill;pointer-events:none;translate:-50% -50%;white-space:pre;animation:up 1s ease-out forwards}.pop.big{font-size:46px}
+@keyframes up{0%{transform:scale(.3)}14%{transform:scale(1.3)}26%{transform:scale(1)}100%{transform:translateY(-80px);opacity:0}}
+dialog{border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:18px 20px;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#2c211c88}
+fieldset{border:0;margin:0 0 12px;padding:0}legend{padding:0 0 5px;font-size:16px}.opts{display:flex;gap:6px}
+label{flex:1;cursor:pointer;position:relative}label input{position:absolute;opacity:0}label span{display:grid;place-items:center;height:44px;border-radius:12px;background:#f1dfc6}label input:checked+span{background:var(--ink);color:var(--paper)}
+#ver{text-align:center;font-size:14px;opacity:.7;padding-top:8px;direction:ltr}
+#done{width:100%;height:48px;background:var(--hot);color:#fff;font-size:18px}
+#install{width:100%;margin-bottom:8px;background:none;border:2px solid var(--edge)}#how{margin:0 0 10px;font-size:16px;text-align:start}#install[hidden],#how[hidden]{display:none}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas>
+<div id="hud"><div id="score"><span data-t="mess"></span><b id="mess">0</b></div>
+<div class="btns"><button id="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="more"></span></button>
+<button id="brush" data-a="paint" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 10.500 13.500M13.500 16.500 21 5a1.400 1.400 0 0 0-2-2L7.500 10.500zM7.500 13c-3 0-3.500 2.500-3.500 4.500 0 1.500-1 2.500-1 2.500 5 1.500 8.500-.500 8.500-3.500"/></svg></button>
+<button id="restart" data-a="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.500h4.500"/></svg></button>
+<button id="gear" data-a="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg></button></div></div>
+<div id="paints" hidden><button data-c="#e8433f" aria-label="red"></button><button data-c="#f28c28" aria-label="orange"></button><button data-c="#f7c948" aria-label="yellow"></button><button data-c="#3fa45b" aria-label="green"></button><button data-c="#2f7fd1" aria-label="blue"></button><button data-c="#8a4fc7" aria-label="purple"></button><button data-c="#ffffff" aria-label="white"></button><button data-c="#2b211d" aria-label="black"></button><button id="stop" data-a="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button id="view" data-t="view" hidden></button><div id="tip" data-t="tip"></div><div id="fps" hidden></div><div id="load" data-t="loading"></div></div>
+<dialog id="dlg" aria-labelledby="gear">
+<fieldset><legend data-t="cat"></legend><div class="opts"><label><input type="radio" name="coat" value="orange"><span data-t="orange"></span></label><label><input type="radio" name="coat" value="grey"><span data-t="grey"></span></label><label><input type="radio" name="coat" value="black"><span data-t="black"></span></label><label><input type="radio" name="coat" value="cream"><span data-t="cream"></span></label></div></fieldset>
+<fieldset><legend data-t="paw"></legend><div class="opts" dir="ltr"><label><input type="radio" name="side" value="-1"><span data-t="left"></span></label><label><input type="radio" name="side" value="1"><span data-t="right"></span></label></div></fieldset>
+<fieldset><legend><span data-t="music"></span>: <output id="musicN" for="music"></output></legend><input type="range" id="music" min="0" max="10" step="1" data-a="music"></fieldset>
+<fieldset><legend><span data-t="shake"></span>: <output id="shakeN" for="shake"></output></legend><input type="range" id="shake" min="0" max="10" step="1" data-a="shake"></fieldset>
+<fieldset><legend data-t="sound"></legend><div class="opts"><label><input type="radio" name="sound" value="1"><span data-t="on"></span></label><label><input type="radio" name="sound" value="0"><span data-t="off"></span></label></div></fieldset>
+<fieldset><legend data-t="language"></legend><div class="opts"><label><input type="radio" name="lang" value="he"><span>עברית</span></label><label><input type="radio" name="lang" value="en"><span>English</span></label></div></fieldset>
+<button id="install" data-t="install"></button><p id="how" role="status" hidden></p>
+<button id="done" data-t="close"></button><div id="ver">v1.1.0</div></dialog>
+<script type="module" src="js/main.js"></script></body></html>

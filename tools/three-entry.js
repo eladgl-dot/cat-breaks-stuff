@@ -1,0 +1,3 @@
+export { WebGLRenderer, Scene, PerspectiveCamera, Mesh, Group, Object3D, MeshStandardMaterial, MeshBasicMaterial, PlaneGeometry, BoxGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, IcosahedronGeometry, TorusGeometry, LatheGeometry, BufferGeometry, BufferAttribute, SpotLight, HemisphereLight, Color, Vector2, Vector3, Quaternion, Euler, Matrix4, Raycaster, Ray, Plane, CanvasTexture, DataTexture, LinearFilter, SRGBColorSpace, RepeatWrapping, PCFShadowMap, NeutralToneMapping, DoubleSide, MathUtils, InstancedMesh, InstancedBufferAttribute, SplineCurve, CubicBezierCurve3 } from 'three';
+export { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+export { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

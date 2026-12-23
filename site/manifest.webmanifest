@@ -1,0 +1,16 @@
+{
+  "name": "Cat Breaks Stuff",
+  "short_name": "Cat Breaks",
+  "description": "A 3D game about being a cat in a room full of breakable things.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#bccfb3",
+  "theme_color": "#bccfb3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
