@@ -18,16 +18,20 @@ export function wake() { // call only from pointerup/click (phones refuse earlie
     const comp = ac.createDynamicsCompressor(), low = ac.createBiquadFilter(); comp.threshold.value = -12; comp.ratio.value = 4; comp.attack.value = .004; low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 5; out = ac.createGain(); out.gain.value = on ? .9 : 0; out.connect(low).connect(comp).connect(ac.destination);
     const n = ac.sampleRate * .9 | 0, ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += (.5 - .42 * i / n) * (Math.random() * 2 - 1 - l); q[i] = l * Math.pow(1 - i / n, 3.2) * (i < ac.sampleRate * .008 ? 0 : 1); } }
     const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .38; wet.connect(cv).connect(out); }
-  if (ac.state !== 'running') ac.resume(); startTune();
+  if (ac.state !== 'running') ac.resume(); startTune(); fetchMeows();
 }
-export const soundState = () => ({ ctx: ac?.state, tune: tuneOn, sounds: Object.keys(raw).length, voices });
+export const soundState = () => ({ ctx: ac?.state, tune: tuneOn, sounds: Object.keys(raw).length, voices, meows: cries.filter(Boolean).length });
 /** name, loudness 0..1, left-right -1..1, pitch, shortest time between two of the same */
 export function play(name, vol = 1, pan = 0, pitch = 1, gap = .045) {
   if (!on || !ac || ac.state !== 'running' || voices > 26 || !raw[name] || vol < .02) return; const t = ac.currentTime; if (t - (last[name] ?? -9) < gap) return; last[name] = t;
   const v = Math.random() * raw[name].length | 0, b = (bufs[name] ??= [])[v] ??= (() => { const q = ac.createBuffer(1, raw[name][v].length, RATE); q.getChannelData(0).set(raw[name][v]); return q; })();
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = pitch * R(.93, 1.07); g.gain.value = Math.min(1, vol); s.connect(g); let e = g; if (ac.createStereoPanner) { e = ac.createStereoPanner(); e.pan.value = Math.max(-.7, Math.min(.7, pan)); g.connect(e); } e.connect(out); e.connect(wet); voices++; s.onended = () => { voices--; e.disconnect(); }; s.start();
 }
-const THUD = { wood: 'thudWood', big: 'thudBig', soft: 'thudSoft', cup: 'cup', shard: 'shard' };
+/* five real cats, CC0, see meow/README.txt */
+const MEOWS = 5, cries = []; let asked = false;
+function fetchMeows() { if (asked) return; asked = true; for (let i = 0; i < MEOWS; i++) fetch(new URL(`../meow/${i + 1}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { cries[i] = b; }).catch(() => {}); /* no meow is better than no game */ }
+export function sayMeow(i, pan = 0) { if (!on || !ac || ac.state !== 'running' || !cries[i]) return false; const s = ac.createBufferSource(), g = ac.createGain(), e = ac.createStereoPanner?.() ?? ac.createGain(); s.buffer = cries[i]; s.playbackRate.value = R(.94, 1.08); g.gain.value = .5; if (e.pan) e.pan.value = pan; s.connect(g).connect(e); e.connect(out); s.onended = () => e.disconnect(); s.start(); return true; }
+const THUD = { wood: 'thudWood', big: 'thudBig', soft: 'thudSoft', cup: 'cup', shard: 'shard', metal: 'metal' };
 export const sfx = {
   smash: (size, glass, pan) => play(glass ? 'glass' : size > .45 ? 'smashBig' : 'smash', .75 + size * .25, pan, 1.08 - size * .2, .04),
   thud: (mat, p, pan) => THUD[mat] && play(THUD[mat], Math.min(1, p) * (mat === 'shard' ? .4 : .85), pan, mat === 'shard' ? R(.8, 1.3) : 1, .06),

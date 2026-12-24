@@ -27,13 +27,20 @@ label{flex:1;cursor:pointer;position:relative}label input{position:absolute;opac
 #ver{text-align:center;font-size:14px;opacity:.7;padding-top:8px;direction:ltr}
 #done{width:100%;height:48px;background:var(--hot);color:#fff;font-size:18px}
 #install{width:100%;margin-bottom:8px;background:none;border:2px solid var(--edge)}#how{margin:0 0 10px;font-size:16px;text-align:start}#install[hidden],#how[hidden]{display:none}
+#go[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+#places{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 46px);inset-inline-end:max(8px,env(safe-area-inset-right));display:flex;gap:8px;background:var(--paper);padding:8px;border-radius:16px;width:min(420px,calc(100% - 16px));box-shadow:0 6px 24px #2c211c40}#places[hidden]{display:none}#places button{flex:1 1 130px;min-width:0;height:auto;padding:5px 5px 7px;display:grid;grid-template-columns:100%;gap:3px;text-align:center;background:none}#places [aria-current=true]{background:#efdcc0}#places img{display:block;width:100%;height:auto;aspect-ratio:120/76;object-fit:cover;border-radius:9px}#places b{color:var(--hot);font-variant-numeric:tabular-nums}
+#fade{position:absolute;inset:0;background:#42281b;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1;pointer-events:auto}
+@media(max-width:460px){#more span{display:none}}
 </style></head><body>
 <div id="stage"><canvas id="c"></canvas>
 <div id="hud"><div id="score"><span data-t="mess"></span><b id="mess">0</b></div>
-<div class="btns"><button id="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="more"></span></button>
+<div class="btns"><button id="go" data-a="go" aria-expanded="false" aria-controls="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h18M11.500 12h.01M18 9l3 3-3 3"/></svg></button>
+<button id="more" data-a="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="more"></span></button>
 <button id="brush" data-a="paint" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 10.500 13.500M13.500 16.500 21 5a1.400 1.400 0 0 0-2-2L7.500 10.500zM7.500 13c-3 0-3.500 2.500-3.500 4.500 0 1.500-1 2.500-1 2.500 5 1.500 8.500-.500 8.500-3.500"/></svg></button>
 <button id="restart" data-a="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.500h4.500"/></svg></button>
 <button id="gear" data-a="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg></button></div></div>
+<div id="places" role="group" data-a="go" hidden><button data-p="living"><img src="img/living.jpg" alt="" width="240" height="152"><span data-t="living"></span><b>0</b></button><button data-p="kitchen"><img src="img/kitchen.jpg" alt="" width="240" height="152"><span data-t="kitchen"></span><b>0</b></button><button data-p="park"><img src="img/park.jpg" alt="" width="240" height="152"><span data-t="park"></span><b>0</b></button></div>
+<div id="fade"></div>
 <div id="paints" hidden><button data-c="#e8433f" aria-label="red"></button><button data-c="#f28c28" aria-label="orange"></button><button data-c="#f7c948" aria-label="yellow"></button><button data-c="#3fa45b" aria-label="green"></button><button data-c="#2f7fd1" aria-label="blue"></button><button data-c="#8a4fc7" aria-label="purple"></button><button data-c="#ffffff" aria-label="white"></button><button data-c="#2b211d" aria-label="black"></button><button id="stop" data-a="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button id="view" data-t="view" hidden></button><div id="tip" data-t="tip"></div><div id="fps" hidden></div><div id="load" data-t="loading"></div></div>
 <dialog id="dlg" aria-labelledby="gear">
 <fieldset><legend data-t="cat"></legend><div class="opts"><label><input type="radio" name="coat" value="orange"><span data-t="orange"></span></label><label><input type="radio" name="coat" value="grey"><span data-t="grey"></span></label><label><input type="radio" name="coat" value="black"><span data-t="black"></span></label><label><input type="radio" name="coat" value="cream"><span data-t="cream"></span></label></div></fieldset>
@@ -43,5 +50,5 @@ label{flex:1;cursor:pointer;position:relative}label input{position:absolute;opac
 <fieldset><legend data-t="sound"></legend><div class="opts"><label><input type="radio" name="sound" value="1"><span data-t="on"></span></label><label><input type="radio" name="sound" value="0"><span data-t="off"></span></label></div></fieldset>
 <fieldset><legend data-t="language"></legend><div class="opts"><label><input type="radio" name="lang" value="he"><span>עברית</span></label><label><input type="radio" name="lang" value="en"><span>English</span></label></div></fieldset>
 <button id="install" data-t="install"></button><p id="how" role="status" hidden></p>
-<button id="done" data-t="close"></button><div id="ver">v1.1.0</div></dialog>
+<button id="done" data-t="close"></button><div id="ver">v1.2.0</div></dialog>
 <script type="module" src="js/main.js"></script></body></html>

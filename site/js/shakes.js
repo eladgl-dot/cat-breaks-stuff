@@ -37,6 +37,35 @@ export function shakeItem(e, g, pan) {
     case 'shard': spray(4, ['#ffffff', '#ffe9a8'], .07, { g: 0, drag: 2.5, life: .6 }); play('shard', .5, pan, 1.4); break;
     case 'flag': spray(9, ['#e8765a', '#f2b84b', '#4f8f8b', '#d8577a'], .12, drift); play('pop', .4, pan, 1.6); break;
     case 'left': spray(7, ['#6bb274', '#f2b84b', '#fff3e2'], .13, drift); play('paper', .5, pan); break;
+    case 'pot': if (e.fluid > 0) { fx.splash(top, e.fluidColor, 6, 9, V(0, 9, 0), .05); e.fluid = Math.max(0, e.fluid - .1); sfx.splash(.6, pan); } play('metal', .4, pan, .8); break;
+    case 'lid': case 'pan': case 'ladle': play('metal', .7, pan, (e.name === 'pan' ? .6 : e.name === 'lid' ? .9 : 1.4) + (n % 5) * .12, .1); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; fx.add({ pos: p.clone(), v: V(Math.cos(a) * 11, Math.sin(a) * 11, 1), g: 0, drag: 2.4, size: .11, life: .5, color: '#e9f0f2' }); } break;
+    case 'tin': fx.dust(top, 9, e.powder, .3); play('sand', .5, pan, 1.3); break;
+    case 'toaster': if (n % 2 && g.count('toast') < 12) { const t = g.room.item('toast', top.x, top.y + .3, top.z); t.body.setLinvel(facing(V(R(-4, 4), 17, R(2, 6)), p), true); t.pv.set(0, 17, 0); t.safe = 2; play('metal', .5, pan, 1.8); } sfx.pop(0); break;
+    case 'toast': spray(6, ['#c98f58', '#e9c48f', '#8a5a3a'], .09, { g: 22 }); play('paper', .5, pan, 1.6); break;
+    case 'microwave': spray(6, ['#fffaf0', '#ffe9a8'], .2, { g: 16, life: 1.5 }); play('pop', .6, pan, R(.9, 1.8)); if (e.screen?.visible) e.screen.material.color.set(n % 2 ? '#ffd447' : '#3a3325'); break;
+    case 'blender': if (e.fluid > 0) { fx.splash(top, e.fluidColor, 7, 11, V(0, 10, 0), .04); e.fluid = Math.max(0, e.fluid - .09); } play('whoosh', .7, pan, 1.6 + (n % 4) * .15); play('glug', .5, pan, 1.4); break;
+    case 'egg': { const k = 1 + n * .05; e.mesh.scale.setScalar(k); play('thudWood', .5, pan, 2 + n * .05); if (n > 11) { fx.burst(p, '#fffaf0', 14, 8); for (let i = 0; i < 9; i++) fx.add({ pos: p.clone(), v: V(R(-6, 6), R(4, 12), R(0, 6)), g: 9, drag: 2, size: .22, life: 2, color: '#ffe25e' }); play('pop', 1, pan, 1.9); g.ruin(e); } break; }
+    case 'milk': if (e.fluid > 0) { fx.splash(top, e.fluidColor, 7, 9, V(0, 9, 0), .05); e.fluid = Math.max(0, e.fluid - .1); } play('glug', .7, pan); break;
+    case 'cake': spray(8, ['#ffd447', '#e8543f', '#2f7fd1', '#fff3e2'], .11, { g: 7, drag: 2 }); play('pop', .5, pan, [1, 1, 1.12, 1, 1.33, 1.26][n % 6], .08); break;
+    case 'fish': spray(4, ['#8fd3ea', '#ffffff'], .1); play('squish', .5, pan, 1.5); e.mesh.children.forEach(m => { m.rotation.y = n % 2 ? .35 : -.35; }); break;
+    case 'pin': fx.dust(p, 7, '#ffffff', .26); play('thudWood', .5, pan, 1.2); break;
+    case 'bin': spray(4, ['#e8543f', '#fff3e2', '#6bb274'], .22); play('metal', .5, pan, .7); if (n % 3 === 0 && g.count('toast') + g.count('fruit') < 16) { const t = g.room.item(n % 2 ? 'toast' : 'fruit', top.x, top.y + .5, top.z); t.body.setLinvel(facing(V(R(-6, 6), 13, R(2, 6)), p), true); t.pv.set(0, 13, 0); t.safe = 2; } break;
+    case 'broom': fx.dust(p, 8, '#d9c9a8', .3); play('sand', .4, pan, 1.5); break;
+    case 'tap': fx.splash(top, '#a9d4e2', 7, 10, V(0, 5, 3), .06); sfx.splash(.7, pan); break;
+    case 'bucket': fx.dust(top, 6, '#ecd08c', .2); spray(8, ['#ecd08c', '#d9b86c'], .1, { g: 26 }); play('sand', .6, pan); break;
+    case 'shovel': spray(6, ['#ecd08c', '#d9b86c'], .1, { g: 26 }); play('sand', .5, pan, 1.3); break;
+    case 'castle': spray(9, ['#ecd08c', '#d9b86c'], .12, { g: 24 }); play('sand', .7, pan, .8); if (n > 7) g.ruin(e); break;
+    case 'gnome': play('pop', .5, pan, 1.3 + (n % 4) * .2, .07); spray(4, ['#ff77c8', '#ffd447', '#8fd0e6'], .13, { g: -4, drag: 2.4 }); e.mesh.scale.setScalar(1 + Math.min(.45, n * .03)); break;
+    case 'pitcher': if (e.fluid > 0) { fx.splash(top, e.fluidColor, 7, 9, V(0, 8, 0), .05); e.fluid = Math.max(0, e.fluid - .1); sfx.splash(.7, pan); } spray(3, ['#ffe98a', '#ffffff'], .15, { g: -6, drag: 2 }); break;
+    case 'melon': spray(5, ['#2b1711', '#e8404f'], .1); play('thudSoft', .9, pan, 1.4 + (n % 3) * .15); break;
+    case 'balloon': e.mesh.scale.setScalar(1 + n * .06); play('creak', .4, pan, 2.6 + n * .1, .08); if (n > 10) g.ruin(e); break;
+    case 'bloom': spray(5, [e.color, '#fff3e2'], .12, drift); play('paper', .4, pan, 1.5); break;
+    case 'swing': case 'plank': case 'swings': play('creak', .6, pan, .9 + (n % 3) * .15, .2); spray(3, ['#ffffff'], .14, { g: -4, drag: 2 }); break;
+    case 'spinner': spray(6, ['#e8543f', '#f7c948', '#2f7fd1', '#3fa45b'], .14, { g: 4, drag: 1.5 }); play('coin', .4, pan, .7 + (n % 6) * .12); break;
+    case 'washer': if (e.drum) e.drum.rotation.z += 1.4; spray(7, ['#ffffff', '#d6f3fb', '#f6dcf0'], .3, { g: -5, drag: 1.6, life: 2 }); play('glug', .7, pan, .8); break;
+    case 'stove': spray(8, ['#ffd447', '#ff9a3c', '#e8543f'], .25, { g: -6, drag: 1.6, life: .8 }); play('whoosh', .5, pan, .7); break;
+    case 'fridge': case 'fridgedoor': spray(7, ['#ffffff', '#d6f3fb'], .15, drift); play('metal', .4, pan, .5); play('coin', .2, pan, 1.7); break;
+    case 'counter': case 'smallcounter': case 'dinner': case 'dresser': case 'picnic': case 'chair': play('thudWood', .8, pan, .8 + (n % 3) * .15); fx.dust(p.clone().setY(p.y + 5), 5); break;
     default: spray(6, ['#e3b27c', '#c98f58'], .08, { g: 20, drag: 1.5 }); play('thudWood', .5, pan, 1.3);
   }
 }

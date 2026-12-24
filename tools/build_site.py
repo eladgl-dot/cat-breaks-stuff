@@ -1,13 +1,13 @@
 """Prepare a release. Bump VERSION, then run:  python -I tools/build_site.py
 Writes the version label into site/index.html and the offline cache list into site/sw.js."""
 import pathlib, re
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'site'
 idx = SITE / 'index.html'
 s, n = re.subn(r'(<div id="ver">)v[^<]*', rf'\g<1>v{VERSION}', idx.read_text(encoding='utf-8'))
 if n != 1: raise SystemExit('build: version label not found')
 idx.write_text(s, encoding='utf-8', newline='\n')
-skip = {'sw.js', '.nojekyll', 'OFL.txt'}
+skip = {'sw.js', '.nojekyll', 'OFL.txt', 'README.txt'}
 files = ['./'] + sorted(f.relative_to(SITE).as_posix() for f in SITE.rglob('*') if f.is_file() and f.name not in skip and not f.name.endswith('LICENSE.txt'))
 (SITE / 'sw.js').write_text(f'''// Offline play. Made by tools/build_site.py, do not edit. Online: newest files first. Offline: the saved copy.
 const CACHE = 'cat-breaks-v{VERSION}';

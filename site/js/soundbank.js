@@ -40,6 +40,9 @@ export function makeBank(rate, rnd = Math.random) {
     creak: [.8, o => { let t = 0, f = R(170, 240); while (t < .6) { ring(o, t, f, .16, .03); ring(o, t, f * 2.7, .08, .02); t += R(.007, .013) * (1 + t); f *= R(.985, 1.018); } }],
     coin: [.9, o => { for (const [k, a] of [[1, .2], [1.51, .15], [2.74, .09]]) { ring(o, 0, 2350 * k * R(.99, 1.01), a, .5); ring(o, .07, 3140 * k, a, .7); } }],
     gong: [2.2, o => { for (const [k, a] of [[1, .4], [1.52, .3], [2.03, .25], [2.66, .2], [3.4, .12], [4.6, .08]]) ring(o, 0, 118 * k * R(.99, 1.01), a, 2); hiss(o, 0, .05, .2, 100, 1500); }],
+    metal: [.8, o => { boom(o, 0, 160, 90, .07, .3); hiss(o, 0, .01, .35, 400, 3500); const f = R(330, 460); for (const [k, a, d] of [[1, .34, .55], [2.32, .24, .45], [3.86, .15, .32], [5.4, .07, .2]]) ring(o, 0, f * k * R(.98, 1.02), a, d); }],
+    /* a soft handful of sand */
+    sand: [.45, o => { hiss(o, 0, .4, .5, 300, 2600, .03); hiss(o, .05, .3, .3, 150, 900, .05); }],
     pop: [.2, o => { blip(o, 0, 240, .7, .09); boom(o, 0, 130, 70, .07, .3); }]
   };
   function blip(o, t, f, amp, d = .05) { let p = 0; const i0 = Math.floor(t * rate), n = Math.floor(d * rate); for (let i = 0; i < n && i0 + i < o.length; i++) { const k = i / n; p += 2 * Math.PI * f * (1 + k * 1.1) / rate; o[i0 + i] += Math.sin(p) * amp * Math.sin(Math.PI * Math.pow(k, .45)); } }
