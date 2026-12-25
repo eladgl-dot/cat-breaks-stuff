@@ -8,6 +8,8 @@ const dot = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const art = {
   splat: [(g) => { g.fillStyle = '#fff'; dot(g, 64, 64, 33); for (let i = 0; i < 15; i++) { const a = i * .42 + R(-.1, .1), d = R(28, 40); dot(g, 64 + Math.cos(a) * d, 64 + Math.sin(a) * d, R(4, 11)); if (i % 2) dot(g, 64 + Math.cos(a) * R(48, 58), 64 + Math.sin(a) * R(48, 58), R(1.5, 4)); } }, .28],
   smear: [(g) => { for (let y = 12; y < 116; y += 3) { g.strokeStyle = `rgba(255,255,255,${R(.25, .95)})`; g.lineWidth = R(2, 5); g.lineCap = 'round'; const e = Math.sqrt(1 - ((y - 64) / 54) ** 2) * 56; g.beginPath(); g.moveTo(64 - e * R(.8, 1), y); g.lineTo(64 + e * R(.6, 1), y); g.stroke(); } }, .35],
+  /* a sheet of toilet paper */
+  sheet: [(g) => { g.fillStyle = '#fff'; g.fillRect(0, 8, 128, 112); g.fillStyle = '#d9d6cf'; for (let y = 12; y < 118; y += 10) g.fillRect(124, y, 3, 5); }, .95],
   drip: [(g) => { g.fillStyle = '#fff'; g.fillRect(50, 0, 28, 108); dot(g, 64, 108, 19); }, .28],
   claw: [(g) => { g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const x = 22 + i * 26, o = [9, 0, 3, 13][i]; g.beginPath(); g.moveTo(x + 8, 6 + o); g.quadraticCurveTo(x + 9, 64, x - 10, 118 - o); g.quadraticCurveTo(x - 1, 64, x + 8, 6 + o); g.fill(); } }, .95],
   crack: [(g) => { g.strokeStyle = '#fff'; g.fillStyle = '#fff'; dot(g, 64, 64, 5); for (let i = 0; i < 9; i++) { let a = i * .7 + R(-.2, .2), x = 64, y = 64; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { a += R(-.4, .4); x += Math.cos(a) * R(8, 16); y += Math.sin(a) * R(8, 16); g.lineTo(x, y); } g.stroke(); } }, .9],

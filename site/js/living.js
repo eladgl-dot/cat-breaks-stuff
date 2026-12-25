@@ -1,11 +1,12 @@
 // The living room.
 import * as T from '../vendor/three.js';
 import { V, R, WALLS, wallMatrix, CD, at, rbox, part, meshOf, W1, W2, RED, PINK } from './room.js';
+import './wares.js';
 export const LIVING = {
   light: { back: '#bccfb3', sky: '#fff1dc', ground: '#b0785a', sun: '#ffe3b8', at: [-4, 26.4, 3], far: 60, view: 90 },
   look: { claw: ['#6b3f25', '#8d9f86'], crack: ['#3d2212', '#6f7d68'], dust: ['#c98f58', '#e9e3d2'], chips: ['#b57a50', '#d9d3c0'], rubble: [['#b57a50', '#8f5936', '#e0b37e'], ['#e9e3d2', '#c6d6bd', '#a9583f']], hole: ['#ffffff', '#ffffff'] },
-  kinds: ['mug', 'vase', 'plate', 'jar', 'book', 'yarn', 'plant', 'mug', 'teapot', 'vase', 'flowers', 'fruit', 'piggy', 'globe', 'fishbowl', 'block', 'ball'],
-  build(room, { tx, ring, deco, flat, place, rug, desk, board, win, hung, stool, doorway }) {
+  kinds: ['mug', 'vase', 'plate', 'jar', 'book', 'yarn', 'plant', 'mug', 'teapot', 'vase', 'flowers', 'fruit', 'piggy', 'globe', 'fishbowl', 'block', 'ball', 'domino', 'floorlamp'],
+  build(room, { tx, ring, deco, flat, place, rug, desk, board, win, hung, stool, doorway, lightSwitch }) {
     const S = W1, D = W2, s = 13, t = 6.065;
     ring(new T.MeshStandardMaterial({ map: tx(512, 512, g => { ['#a96f48', '#b57a50', '#a2683f', '#b07549'].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 128, 512, 128); g.fillStyle = '#7d4c2e'; g.fillRect(0, i * 128, 512, 3); g.fillRect(i * 197 % 512, i * 128, 3, 128); }); }, 5, 6), roughness: .8 }), new T.MeshStandardMaterial({ map: tx(256, 8, g => { g.fillStyle = '#c6d6bd'; g.fillRect(0, 0, 256, 8); g.fillStyle = '#bccfb3'; g.fillRect(0, 0, 128, 8); }, 6, 1), roughness: .85 }));
     // 0: the first desk
@@ -14,13 +15,13 @@ export const LIVING = {
     room.item('vase', -5.7, s, 1.5); [-3.4, -2.8, -2.15].forEach(x => room.item('book', x, s, 1.4)); room.item('frame', .1, s, 1.6); room.item('mug', 3, s, 1.6, .5); room.item('plant', 5.5, s, 1.5);
     room.item('lamp', -5.6, t, 2.6); room.item('plate', -2.6, t, 1.9); room.item('plate', -2.6, t + .31, 1.9); room.item('mug', -2.6, t + .62, 1.9, 2.4); room.item('mug', -.5, t, 4.2, -.4); room.item('bowl', 1.9, t, 2.9); [[1.4, 2.7], [2.4, 2.7], [1.9, 3.5]].forEach(a => room.item('fruit', a[0], t + .35, a[1])); room.item('flowers', 5.2, t, 2.7);
     // 1: sofa corner
-    room.M = wallMatrix[1]; room.add({ name: 'sofa', heavy: true, soft: true, marks: 30, mesh: meshOf([part(rbox(7, 3, 5.4, .8), RED, 0, 2.3, 0), part(rbox(7, 6.4, 1.7, .8), RED, 0, 5, -2.1), part(rbox(1.6, 4.6, 5.6, .75), RED, -3.2, 2.9, .1), part(rbox(1.6, 4.6, 5.6, .75), RED, 3.2, 2.9, .1), part(rbox(4.6, 1.2, 4.6, .5), PINK, 0, 4, .4), ...[[-2.8, -1.9], [2.8, -1.9], [-2.8, 1.9], [2.8, 1.9]].map(a => part(new T.CylinderGeometry(.25, .2, .9, 8), D, a[0], .45, a[1]))]), pos: V(-2.4, .06, 3.6), cols: [at(CD.cuboid(3.4, 1.9, 2.7), 0, 2.7, .1), at(CD.cuboid(3.4, 3.1, .8), 0, 5, -2.1), at(CD.cuboid(.75, 2.6, 2.7), -3.2, 2.6, .1), at(CD.cuboid(.75, 2.6, 2.7), 3.2, 2.6, .1)], density: .25, r: 3, h: 6, sound: 'soft', bounce: .4 });
+    room.M = wallMatrix[1]; room.item('floorlamp', -7.6, .06, 2.4); room.add({ name: 'sofa', heavy: true, soft: true, marks: 30, mesh: meshOf([part(rbox(7, 3, 5.4, .8), RED, 0, 2.3, 0), part(rbox(7, 6.4, 1.7, .8), RED, 0, 5, -2.1), part(rbox(1.6, 4.6, 5.6, .75), RED, -3.2, 2.9, .1), part(rbox(1.6, 4.6, 5.6, .75), RED, 3.2, 2.9, .1), part(rbox(4.6, 1.2, 4.6, .5), PINK, 0, 4, .4), ...[[-2.8, -1.9], [2.8, -1.9], [-2.8, 1.9], [2.8, 1.9]].map(a => part(new T.CylinderGeometry(.25, .2, .9, 8), D, a[0], .45, a[1]))]), pos: V(-2.4, .06, 3.6), cols: [at(CD.cuboid(3.4, 1.9, 2.7), 0, 2.7, .1), at(CD.cuboid(3.4, 3.1, .8), 0, 5, -2.1), at(CD.cuboid(.75, 2.6, 2.7), -3.2, 2.6, .1), at(CD.cuboid(.75, 2.6, 2.7), 3.2, 2.6, .1)], density: .25, r: 3, h: 6, sound: 'soft', bounce: .4 });
     room.add({ name: 'cushion', soft: true, item: true, mesh: meshOf([part(rbox(2.9, 2.9, 1, .48), '#f2b84b')]), cols: [CD.roundCuboid(1.1, 1.1, .2, .3)], pos: V(-2.4, 6.2, 3.8), rot: [-.2, 0, 0], r: 1.3, h: 2.6, density: .25, bounce: .3, sound: 'soft' }); hung(-4.6, 14.2, 1); hung(-.6, 15, 2);
     stool(5.4, 3.4); room.item('fishbowl', 5.4, 5.27, 3.4);
     // 2: second window and toys
-    room.M = wallMatrix[2]; win(0); room.plant(-6.8, .06, 3.6, 0, true).item = true; room.item('ball', 6.6, .06, 5); [[2.2, 0], [3.6, 0], [2.9, 1.26]].forEach(a => room.item('block', a[0], .06 + a[1], 4.4)); room.item('yarn', -2, .06, 5);
+    room.M = wallMatrix[2]; doorway('#f2b84b', '#dfa337'); for (let i = 0; i < 10; i++) room.item('domino', -7 + i * 1.22, .06, 8, Math.PI / 2, ['#e8543f', '#f28c28', '#f7c948', '#3fa45b', '#2f7fd1', '#8a4fc7'][i % 6]); room.sconce(-6.8, 15); room.sconce(6.8, 15); room.plant(-6.8, .06, 3.6, 0, true).item = true; room.item('ball', 6.2, .06, 4.2); [0, 1, 2].forEach(i => room.item('block', 6.7, .06 + i * 1.26, 8, .1 * i)); room.item('yarn', -3.8, .06, 5);
     // 3: door
-    room.M = wallMatrix[3]; { doorway('#4f8f8b', '#3f7a77'); room.item('clock', 6.8, 14, .25); hung(-7, 12.6, 4); deco(flat(meshOf([part(rbox(6, .1, 3, .04), '#a3573f', 0, .08, 3.4)]))); room.item('ball', 7.4, .06, 4.6); }
+    room.M = wallMatrix[3]; { doorway('#4f8f8b', '#3f7a77'); room.item('clock', 6.8, 14, .25); lightSwitch(5.2, 8.4); room.item('robot', -4, .06, 7.4); hung(-7, 12.6, 4); deco(flat(meshOf([part(rbox(6, .1, 3, .04), '#a3573f', 0, .08, 3.4)]))); room.item('ball', 7.4, .06, 4.6); }
     // 4: second desk
     room.M = wallMatrix[4]; place(desk('#7fa3b8', '#54788d', '#6b90a5'), board('#7fa3b8', '#54788d')); room.item('monitor', 0, t, 2); room.item('keyboard', 0, t, 4.4); room.item('mug', 3.3, t, 4, .6); room.item('globe', -5.4, t, 2.7); room.item('jar', 5.6, t, 2.4); room.item('book', -3.4, t, 2, .1);
     room.item('teapot', -5.4, s, 1.6); room.item('piggy', -2, s, 1.6); [.6, 1.25, 1.95].forEach(x => room.item('book', x, s, 1.4)); room.item('jar', 3.7, s, 1.6); room.item('plant', 5.8, s, 1.5);
@@ -30,6 +31,6 @@ export const LIVING = {
     // 6: cat tree
     room.M = wallMatrix[6]; { const c = '#cb8a6a', b = '#d8c3a0', p = '#e9d3b0', L = [part(rbox(5.6, .5, 4.4, .2), b, 0, .25, 0), part(new T.CylinderGeometry(.5, .5, 6.2, 16), p, -1.4, 3.5, 0), part(new T.CylinderGeometry(.5, .5, 9.8, 16), p, 1.4, 5.3, 0), part(rbox(4, .45, 3.6, .2), c, -1.6, 6.8, 0), part(rbox(4, .45, 3.6, .2), c, 1.6, 10.4, 0)]; for (let i = 0; i < 14; i++) L.push(part(new T.TorusGeometry(.51, .05, 5, 16), '#c9ab7c', i < 5 ? -1.4 : 1.4, i < 5 ? 1.2 + i * 1.1 : 1 + (i - 5) * 1.03, 0, Math.PI / 2)); room.add({ name: 'cattree', heavy: true, marks: 24, mesh: meshOf(L), cols: [at(CD.cuboid(2.8, .25, 2.2).setDensity(4), 0, .25, 0), at(CD.cylinder(3.1, .5), -1.4, 3.5, 0), at(CD.cylinder(4.9, .5), 1.4, 5.3, 0), at(CD.cuboid(2, .22, 1.8), -1.6, 6.8, 0), at(CD.cuboid(2, .22, 1.8), 1.6, 10.4, 0)], pos: V(0, .06, 3.6), density: .5, r: 2, h: 10, sound: 'big', friction: .9 }); room.item('yarn', -2.2, 7.1, 3.6); room.item('ball', 1.8, 10.7, 3.6); stool(-6.8, 3.4); room.item('teapot', -7.2, 5.27, 3.4, .4); room.item('block', 6, .06, 4); room.item('block', 7.3, .06, 4.2, .5); hung(-6.6, 13.4, 5); hung(6.4, 13.8, 6); }
     // 7: first window
-    room.M = wallMatrix[7]; win(0); room.plant(5.6, .06, 3.8, 0, true).item = true; stool(-6, 3.4); room.item('flowers', -6, 5.27, 3.4); room.item('yarn', 1, .06, 5);
+    room.M = wallMatrix[7]; win(0); room.sconce(-7.2, 15.4); room.sconce(7.2, 15.4); room.plant(5.6, .06, 3.8, 0, true).item = true; stool(-6, 3.4); room.item('flowers', -6, 5.27, 3.4); room.item('yarn', 1, .06, 5);
   }
 };

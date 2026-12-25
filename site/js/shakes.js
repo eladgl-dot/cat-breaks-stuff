@@ -6,6 +6,7 @@ const pick = a => a[Math.random() * a.length | 0], DRINKS = ['#5b3018', '#e9d3b0
 export function shakeItem(e, g, pan) {
   const n = e.shk = (e.shk ?? 0) + 1, { fx } = g, p = e.p1.clone(), up = V(0, 1, 0).applyQuaternion(e.q1), top = p.clone().addScaledVector(up, e.h / 2);
   const spray = (count, colors, size, o = {}) => { for (let i = 0; i < count; i++) fx.add({ pos: top.clone(), v: V(R(-9, 9), R(4, 14), R(-1, 9)), size: size * R(.7, 1.3), life: R(.8, 1.7), color: pick(colors), ...o }); }, drift = { g: 6, drag: 2.4 };
+  if (e.shake) return e.shake({ ...g, n, p, top, up, pan, spray, drift, play });
   switch (e.name) {
     case 'mug': if (e.fluid > 0) { fx.splash(top, e.fluidColor, 5, 9, V(0, 9, 1), .04); e.fluid = Math.max(0, e.fluid - .1); sfx.splash(.6, pan); } else { spray(3, ['#ffffff'], .22, { g: -5, drag: 2 }); play('pop', .25, pan, 1.5); if ((e.dry = (e.dry ?? 0) + 1) % 8 === 0) { e.fluid = 1; e.fluidColor = pick(DRINKS); e.tint?.(e.fluidColor); play('glug', .8, pan); } } break;
     case 'vase': spray(3, ['#ffd447', '#f6b52c'], .17, { life: 1.6 }); play('coin', .4, pan, R(.9, 1.2)); g.score('coin', 5, p); break;

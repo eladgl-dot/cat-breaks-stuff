@@ -3,14 +3,15 @@
 import * as T from '../vendor/three.js';
 import RAPIER from '../vendor/rapier.js';
 import { Room, BITS, V, R, CD, at, hull, lathe, meshOf, part, pick, pts, rbox, smooth, facing, turnOf, wallAt } from './room.js';
-const HALF = Math.PI / 2, cyl = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), sph = (r, n = 16) => new T.SphereGeometry(r, n, n * .75 | 0), tor = (r, t, n = 24, arc = 6.2832) => new T.TorusGeometry(r, t, 8, n, arc);
-const turned = (cd, x, y, z, q) => cd.setTranslation(x, y, z).setRotation(q), eul = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
+export const HALF = Math.PI / 2, cyl = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), sph = (r, n = 16) => new T.SphereGeometry(r, n, n * .75 | 0), tor = (r, t, n = 24, arc = 6.2832) => new T.TorusGeometry(r, t, 8, n, arc);
+export const turned = (cd, x, y, z, q) => cd.setTranslation(x, y, z).setRotation(q), eul = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
 /** [picture, body] of a box, and of a pole from a to b */
-export const slab = (w, h, d, c, x, y, z, r = .1, rz = 0, mat) => [part(rbox(w, h, d, r), c, x, y, z, 0, 0, rz, mat), turned(CD.cuboid(w / 2, h / 2, d / 2), x, y, z, eul(0, 0, rz))];
+export const slab = (w, h, d, c, x, y, z, r = .1, rz = 0, mat) => { const p = [part(rbox(w, h, d, r), c, x, y, z, 0, 0, rz, mat), turned(CD.cuboid(w / 2, h / 2, d / 2), x, y, z, eul(0, 0, rz))]; p.bit = [w, h, d, x, y, z, c]; return p; };
 export const pole = (a, b, r, c, mat) => { const A = V(...a), d = V(...b).sub(A), L = d.length(), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), m = A.addScaledVector(d, L / 2), g = cyl(r, r, L, 12); g.applyQuaternion(q); return [part(g, c, m.x, m.y, m.z, 0, 0, 0, mat), turned(CD.cylinder(L / 2, r), m.x, m.y, m.z, q)]; };
-const both = list => ({ mesh: meshOf(list.map(a => a[0]).filter(Boolean)), cols: list.map(a => a[1]).filter(Boolean) });
+/** picture and body from a list of parts; the biggest slabs are what it breaks into */
+export const both = list => ({ bits: list.map(a => a.bit).filter(Boolean).sort((a, b) => b[0] * b[1] * b[2] - a[0] * a[1] * a[2]).slice(0, 10), mesh: meshOf(list.map(a => a[0]).filter(Boolean)), cols: list.map(a => a[1]).filter(Boolean) });
 const STEEL = '#c9d3d6', DARK = '#2d3439', CREAM = '#fff3e2', TEAL = '#4f8f8b', OAK = '#c98f58';
-const film = (w, d, y, z = 0) => ({ size: [w, d], cell: .1, at: V(0, y, z), ux: V(1, 0, 0), uy: V(0, 0, -1), open: { l: 1, r: 1, u: 1, d: 1 } });
+export const film = (w, d, y, z = 0) => ({ size: [w, d], cell: .1, at: V(0, y, z), ux: V(1, 0, 0), uy: V(0, 0, -1), open: { l: 1, r: 1, u: 1, d: 1 } });
 
 Object.assign(BITS, {
   pan: [[.9, 1.8, .2, -.45, 0, 0, '#5d6a70'], [.9, 1.8, .2, .45, 0, 0, '#5d6a70'], [.25, 1.8, .2, 0, 1.8, 0, OAK]], ladle: [[.8, .8, .4, 0, 0, 0, STEEL], [.2, 1.9, .2, 0, 1.4, 0, OAK]], lid: [[1.3, .15, 2.4, -.7, 0, 0, '#42281b'], [1.3, .15, 2.4, .7, 0, 0, '#42281b']],
@@ -32,10 +33,10 @@ Object.assign(BITS, {
   spinner: [[4, .5, 3.6, -2, 1.2, -1.9, '#e8543f'], [4, .5, 3.6, 2, 1.2, -1.9, '#f7c948'], [4, .5, 3.6, -2, 1.2, 1.9, '#2f7fd1'], [4, .5, 3.6, 2, 1.2, 1.9, '#3fa45b'], [.6, 2.6, .6, 0, 2.6, 0, CREAM]], shovel: [[.8, 1, .2, 0, -.9, 0, '#2f7fd1'], [.25, 1.6, .25, 0, .5, 0, '#2f7fd1']], bloom: [[.4, .2, .4, 0, .5, 0, '#d8577a', 1]], broom: [[.3, 3.6, .3, 0, 2, 0, OAK], [.3, 3.6, .3, 0, -1.4, 0, OAK], [1.8, 1.2, .6, 0, -3.8, 0, '#e9c46a', 1]]
 });
 
-const heavy = (room, name, list, x, z, o = {}) => { const { film: f, ...rest } = o, e = room.add({ name, heavy: true, stand: true, marks: 24, ...both(list), pos: V(x, .06, z), density: .6, r: 2.4, h: 6, sound: 'big', friction: .8, ...rest }); if (f) e.mesh.userData.film = f; return e; };
-const light = (room, name, list, x, y, z, ry, o) => room.add({ name, ...both(list), pos: V(x, y, z), rot: [0, ry ?? 0, 0], ...o });
+export const heavy = (room, name, list, x, z, o = {}) => { const { film: f, ...rest } = o, e = room.add({ name, heavy: true, stand: true, marks: 24, ...both(list), pos: V(x, .06, z), density: .6, r: 2.4, h: 6, sound: 'big', friction: .8, ...rest }); if (f) e.mesh.userData.film = f; return e; };
+export const light = (room, name, list, x, y, z, ry, o) => room.add({ name, ...both(list), pos: V(x, y, z), rot: [0, ry ?? 0, 0], ...o });
 /** hold two bodies together: turn around axis, or stay in [min, max] */
-const hinge = (room, a, b, pa, pb, axis, lim) => { const j = RAPIER.JointData.revolute(pa, pb, axis); if (lim) { j.limitsEnabled = true; j.limits = lim; } room.world.createImpulseJoint(j, a.body, b.body, true).setContactsEnabled(false); };
+export const hinge = (room, a, b, pa, pb, axis, lim) => { const j = RAPIER.JointData.revolute(pa, pb, axis); if (lim) { j.limitsEnabled = true; j.limits = lim; } room.world.createImpulseJoint(j, a.body, b.body, true).setContactsEnabled(false); };
 
 Object.assign(Room.prototype, {
   /* ---- kitchen: small ---- */
