@@ -27,6 +27,10 @@ label{flex:1;cursor:pointer;position:relative}label input{position:absolute;opac
 #ver{text-align:center;font-size:14px;opacity:.7;padding-top:8px;direction:ltr}
 #done{width:100%;height:48px;background:var(--hot);color:#fff;font-size:18px}
 #install{width:100%;margin-bottom:8px;background:none;border:2px solid var(--edge)}#how{margin:0 0 10px;font-size:16px;text-align:start}#install[hidden],#how[hidden]{display:none}
+.dot{position:relative}.dot::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:13px;height:13px;border-radius:50%;background:var(--hot);border:2px solid var(--paper)}
+#news{width:100%;height:44px;margin-bottom:8px;background:none;border:2px solid var(--edge)}
+#newsDlg[open]{display:flex;flex-direction:column}#newsDlg h2{font-size:24px;line-height:1.2;margin:0 0 12px;outline:0}#newsList{overflow:auto;min-height:0;scrollbar-width:thin;margin-bottom:10px}#newsList ul:last-child{margin-bottom:4px!important}#newsList h3{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}#newsList small{font-size:14px;font-weight:500;opacity:.75}#newsList ul{margin:0 0 16px;padding-inline-start:20px}#newsList li{margin:3px 0}#newsList li::marker{color:var(--hot)}
+#newsGo{width:100%;height:48px;flex:none;background:var(--hot);color:#fff;font-size:18px}
 #go[aria-expanded=true]{background:var(--ink);color:var(--paper)}
 #places{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 46px);inset-inline-end:max(8px,env(safe-area-inset-right));display:flex;gap:8px;background:var(--paper);padding:8px;border-radius:16px;width:min(420px,calc(100% - 16px));box-shadow:0 6px 24px #2c211c40}#places[hidden]{display:none}#places button{flex:1 1 130px;min-width:0;height:auto;padding:5px 5px 7px;display:grid;grid-template-columns:100%;gap:3px;text-align:center;background:none}#places [aria-current=true]{background:#efdcc0}#places img{display:block;width:100%;height:auto;aspect-ratio:120/76;object-fit:cover;border-radius:9px}#places b{color:var(--hot);font-variant-numeric:tabular-nums}
 #fade{position:absolute;inset:0;background:#42281b;opacity:0;pointer-events:none;transition:opacity .22s}#fade.on{opacity:1;pointer-events:auto}
@@ -50,5 +54,7 @@ label{flex:1;cursor:pointer;position:relative}label input{position:absolute;opac
 <fieldset><legend data-t="sound"></legend><div class="opts"><label><input type="radio" name="sound" value="1"><span data-t="on"></span></label><label><input type="radio" name="sound" value="0"><span data-t="off"></span></label></div></fieldset>
 <fieldset><legend data-t="language"></legend><div class="opts"><label><input type="radio" name="lang" value="he"><span>עברית</span></label><label><input type="radio" name="lang" value="en"><span>English</span></label></div></fieldset>
 <button id="install" data-t="install"></button><p id="how" role="status" hidden></p>
-<button id="done" data-t="close"></button><div id="ver">v1.2.0</div></dialog>
+<button id="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8C9 8 7 7 7 5.200 7 3 11 3 12 8c1-5 5-5 5-2.800C17 7 15 8 12 8z"/></svg><span data-t="news"></span></button>
+<button id="done" data-t="close"></button><div id="ver">2026.12.25-1218</div></dialog>
+<dialog id="newsDlg" aria-labelledby="newsTitle"><h2 id="newsTitle" data-t="news" tabindex="-1" autofocus></h2><div id="newsList"></div><button id="newsGo" data-t="newsGo"></button></dialog>
 <script type="module" src="js/main.js"></script></body></html>

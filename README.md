@@ -31,13 +31,14 @@ Plain HTML and JavaScript in `site/`, no build step and nothing loaded from othe
 | `js/fx.js` | Drops, chips, claw marks, stains and paw paint |
 | `js/shakes.js` | What each item does when shaken |
 | `js/soundbank.js`, `js/music.js`, `js/sound.js` | All other sounds and the 45-second tune, made in code |
+| `js/news.js` | What the "What's new?" window lists, and when it opens |
 | `js/paw.js`, `js/rules.js`, `js/text.js` | The paw, the score, the texts |
 
-Tests: `node --test tests/*.test.mjs` (Node 22 or newer).
+Tests: `node --test tests/*.test.mjs` (Node 22 or newer). `node tools/check_quality.mjs` checks in a hidden Edge or Chrome that slow devices get a lighter picture.
 
 ## Release
-1. Bump `VERSION` in `tools/build_site.py` and run `python -I tools/build_site.py`.
-2. Commit and push to `main`. GitHub Actions runs the tests and publishes `site/` to GitHub Pages.
+1. Add what players will notice to the top of `site/js/news.js`, in both languages, with today's date.
+2. Commit and push to `main`. GitHub Actions runs the tests, writes the version (`yyyy.MM.dd-HHmm`) and the offline file list, and publishes `site/` to GitHub Pages.
 
 `site/vendor/three.js` is bundled from `tools/three-entry.js` with `esbuild --bundle --minify --format=esm`.
 

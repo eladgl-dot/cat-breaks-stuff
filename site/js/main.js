@@ -9,13 +9,19 @@ import { Fx, mark, warmUp } from './fx.js';
 import { Paw } from './paw.js';
 import { Rules, throwVelocity } from './rules.js';
 import { TEXT } from './text.js';
+import { NEWS, newsState, versionOf } from './news.js';
 import { sfx, sayMeow, wake, setSound, setMusic, soundState, play } from './sound.js';
 import { shakeItem } from './shakes.js';
 const $ = id => document.getElementById(id), debug = new URLSearchParams(location.search).has('debug'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let played = !!navigator.serviceWorker?.controller, told = null; try { played ||= localStorage.getItem('cat-breaks') !== null; told = JSON.parse(localStorage.getItem('cat-breaks-news')); } catch {} // has this device been here before?
+const news = newsState(told, played), keepNews = () => { try { localStorage.setItem('cat-breaks-news', JSON.stringify({ told: news.told, read: news.read })); } catch {} };
 const save = { lang: (navigator.language || '').startsWith('he') ? 'he' : 'en', coat: 'orange', side: 1, sound: true, shake: 2, music: 4 }; try { Object.assign(save, JSON.parse(localStorage.getItem('cat-breaks'))); } catch {}
 const store = () => { try { localStorage.setItem('cat-breaks', JSON.stringify(save)); } catch {} };
 const t = k => TEXT[save.lang][k] ?? k;
-function texts() { document.documentElement.lang = save.lang; document.documentElement.dir = save.lang === 'he' ? 'rtl' : 'ltr'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.a)); e.title = t(e.dataset.a); }); }
+function texts() { document.documentElement.lang = save.lang; document.documentElement.dir = save.lang === 'he' ? 'rtl' : 'ltr'; document.title = t('title'); document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.a)); e.title = t(e.dataset.a); }); showNews(); }
+function showNews() { if (!$('newsDlg')) return; /* an older saved page can meet this newer code right after a release */ const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kids); return e; }, ltr = (tag, text) => { const e = el(tag, text); e.dir = 'ltr'; return e; }, version = $('ver').textContent;
+  $('newsList').replaceChildren(...NEWS.flatMap(n => { const v = versionOf(n, version); return [el('h3', '', ltr('bdi', n.date.split('-').reverse().join('.')), ...(v ? [ltr('small', v)] : [])), el('ul', '', ...n[save.lang].map(x => el('li', x)))]; }));
+  const fresh = news.read < NEWS[0].date; $('gear').classList.toggle('dot', fresh); $('news').classList.toggle('dot', fresh); if (fresh) $('gear').setAttribute('aria-label', `${t('settings')}, ${t('news')}`); }
 texts();
 
 let renderer; const stage = $('stage'), cv = $('c');
@@ -202,6 +208,8 @@ click('brush', () => setColor(color === null ? '#e8433f' : null)); click('stop',
 const mus = $('music'), mShow = () => { $('musicN').textContent = save.music || t('off'); setMusic(save.music); }; mus.value = save.music; mus.oninput = () => { save.music = +mus.value; mShow(); store(); }; mShow();
 const rng = $('shake'); rng.value = save.shake; $('shakeN').textContent = save.shake; rng.oninput = () => { save.shake = +rng.value; $('shakeN').textContent = save.shake; quake(1); store(); };
 const dlg = $('dlg'); click('gear', () => dlg.showModal()); click('done', () => dlg.close()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+// the news window opens by itself once after an update; the red dot stays until it is closed with its button or opened from the settings
+const nd = $('newsDlg'), readNews = () => { news.read = NEWS[0].date; keepNews(); texts(); }; if (nd) { click('news', () => { dlg.close(); readNews(); nd.showModal(); }); click('newsGo', () => { readNews(); nd.close(); }); nd.addEventListener('click', e => { if (e.target === nd) nd.close(); }); }
 const opt = (n, v, f) => document.querySelectorAll(`[name=${n}]`).forEach(r => { r.checked = r.value === String(v); r.onchange = () => { f(r.value); store(); }; });
 opt('coat', save.coat, v => paw.coat(save.coat = v)); opt('side', save.side, v => { paw.side = save.side = +v; }); opt('sound', save.sound ? 1 : 0, v => { setSound(save.sound = v === '1'); wake(); }); opt('lang', save.lang, v => { save.lang = v; texts(); mShow(); }); setSound(save.sound);
 // install as an app: the browser's own question where there is one, otherwise a line that says where to tap
@@ -213,7 +221,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSe
 
 /* ---------- loop ---------- */
 let prev = 0, acc = 0, frames = 0, spent = 0, bad = 0, n = 0;
-function frame(ms) { requestAnimationFrame(frame); let dt = (ms - prev) / 1000; prev = ms; if (dt > .4 || dt <= 0) return; const real = dt; dt = Math.min(dt, .05); now += dt; frames++; spent += real;
+function frame(ms) { requestAnimationFrame(frame); let dt = (ms - prev) / 1000; prev = ms; if (dt > 2 || dt <= 0) return; /* longer means the tab was away; slow frames must count, or a very slow device never gets the lighter picture */ const real = dt; dt = Math.min(dt, .05); now += dt; frames++; spent += real;
   if (spent > 1) { const fps = frames / spent; if (debug) $('fps').textContent = `${fps.toFixed(0)} fps · q${tier} · ${renderer.info.render.calls} draws · ${room.ents.size} things`; bad = fps < 42 && Math.abs(fps - 30) > 1.2 || fps < 27 ? bad + 1 : 0; if (bad >= 3 && tier < 3) { setTier(tier + 1); bad = 0; } frames = spent = 0; }
   if (meow.tick(dt)) sayMeow(meow.voice(5), R(-.4, .4));
   for (const j of jobs.filter(j => j.at <= now)) j.f(); jobs = jobs.filter(j => j.at > now);
@@ -229,5 +237,5 @@ function frame(ms) { requestAnimationFrame(frame); let dt = (ms - prev) / 1000; 
   if (!pt) { const b = cv.getBoundingClientRect(); pt = { x: b.left + b.width * .66, y: b.top + b.height * .72, idle: true }; wantDepth = depth = 17; }
   if (pt) { depth += (wantDepth - depth) * (1 - Math.exp(-dt * 25)); const r = aim(pt.x, pt.y); paw.goal.copy(r.origin).addScaledVector(r.direction, depth).add(V(paw.side * .8 * ps, -.1 * ps, 0).applyAxisAngle(V(0, 1, 0), view.yaw)); } paw.turn = -Math.atan2(paw.goal.x, -paw.goal.z); paw.update(dt, pt.idle, calm, ps);
   if (kick > 0 || shake > 0) { kick = Math.max(0, kick - dt * 6); shake = Math.max(0, shake - dt * 1.5); place(); } fx.draw(dt); if (++n % (tier > 1 ? 3 : tier ? 2 : 1) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); }
-setTier(tier); start(); texts(); new ResizeObserver(size).observe(stage); $('load').remove(); $('fps').hidden = !debug; if (debug) window.__g = { place, wallMatrix, get room() { return room; }, get fx() { return fx; }, get rules() { return rules; }, get held() { return held; }, view, scr, paw, setTier, get tier() { return tier; }, get here() { return here; }, stays, travel, meow, soundState, smack, slap, ruin, find, get spots() { return spots; } };
+setTier(tier); start(); texts(); new ResizeObserver(size).observe(stage); $('load').remove(); if (nd) { keepNews(); if (news.open) nd.showModal(); } $('fps').hidden = !debug; if (debug) window.__g = { place, wallMatrix, get room() { return room; }, get fx() { return fx; }, get rules() { return rules; }, get held() { return held; }, view, scr, paw, setTier, get tier() { return tier; }, get here() { return here; }, stays, travel, meow, soundState, smack, slap, ruin, find, get spots() { return spots; } };
 requestAnimationFrame(ms => { prev = ms; requestAnimationFrame(frame); });

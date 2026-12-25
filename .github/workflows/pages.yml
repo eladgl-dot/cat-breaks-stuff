@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: 24
       - run: node --test tests/*.test.mjs
+      - run: python3 -I tools/build_site.py # version label and offline file list
+        env:
+          TZ: Asia/Jerusalem
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
